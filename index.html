@@ -1,0 +1,2373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0B0F19">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FORMA GYM">
+    <title>FORMA GYM | نظام إدارة اشتراكات الجيم</title>
+
+    <!-- تحميل خط Cairo العربي العصري -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- تحميل مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل مكتبة أيقونات Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- تحميل مكتبة Google Identity Services للمصادقة السحابية -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        gym: {
+                            dark: '#0B0F19',
+                            card: '#131A2A',
+                            border: '#1E293B',
+                            neon: '#10B981',
+                            gold: '#F59E0B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0B0F19;
+            color: #F8FAFC;
+            font-family: 'Cairo', sans-serif;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0F19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E293B;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #10B981;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideIn 0.3s ease forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
+
+    <!-- الشريط العلوي (Header) -->
+    <header class="sticky top-0 z-30 bg-[#0B0F19]/90 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+            <!-- الشعار والاسم -->
+            <div class="flex items-center gap-3 shrink-0">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <i data-lucide="dumbbell" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-black tracking-tight text-white leading-none">
+                        FORMA <span class="text-emerald-400">GYM</span>
+                    </h1>
+                    <div class="flex items-center gap-2 mt-0.5">
+                        <p class="text-[11px] sm:text-xs text-slate-400 hidden sm:block">نظام إدارة اشتراكات الجيم</p>
+                        <!-- مؤشر حالة الاتصال والعمل بدون نت -->
+                        <span id="networkStatusPill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                            <span id="networkStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span id="networkStatusLabel">متصل</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- أزرار التحكم السريعة (تسجيل الدخول بجوجل / تثبيت التطبيق / نسخة شاملة JSON / Excel / إضافة) -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5 overflow-x-auto no-scrollbar">
+                <!-- زر تسجيل الدخول بجوجل (يظهر قبل تسجيل الدخول) -->
+                <button id="googleSignInBtn" onclick="handleGoogleAuthClick()" title="تسجيل الدخول بحساب جوجل لحفظ البيانات سحابياً"
+                    class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-slate-700/90 transition flex items-center gap-2 text-xs sm:text-sm font-bold shrink-0">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                    </svg>
+                    <span>تسجيل الدخول بجوجل</span>
+                </button>
+
+                <!-- شارة حساب جوجل وحالة المزامنة (تظهر بعد تسجيل الدخول) -->
+                <div id="googleUserBadge" class="hidden items-center gap-2 bg-[#131A2A] border border-slate-700/90 rounded-xl px-2.5 py-1.5 shrink-0">
+                    <img id="googleUserAvatar" src="" alt="صورة الحساب" referrerpolicy="no-referrer"
+                        onerror="this.src='https://placehold.co/64x64/10B981/FFFFFF?text=G'"
+                        class="w-7 h-7 rounded-full object-cover border border-emerald-500/50">
+                    <div class="hidden md:flex flex-col text-right leading-tight">
+                        <span id="googleUserName" class="text-xs font-extrabold text-white max-w-[110px] truncate">مستخدم جوجل</span>
+                        <span id="cloudSyncStatusText" class="text-[10px] font-bold text-emerald-400">متصل بالسحابة</span>
+                    </div>
+                    <button onclick="manualCloudSync()" title="مزامنة الآن مع Google Drive"
+                        class="p-1.5 rounded-lg bg-slate-800 hover:bg-emerald-500/20 text-emerald-400 transition">
+                        <i id="syncIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button onclick="signOutGoogle()" title="تسجيل الخروج من جوجل"
+                        class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+                <!-- زر إعدادات Google Client ID -->
+                <button onclick="openGoogleSetupModal()" title="إعدادات الربط السحابي (Google Client ID)"
+                    class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/80 transition flex items-center justify-center shrink-0">
+                    <i data-lucide="cloud-cog" class="w-4 h-4 text-emerald-400"></i>
+                </button>
+
+                <!-- زر تثبيت التطبيق على الأندرويد -->
+                <button id="installAppBtn" onclick="triggerInstallPWA()" title="تثبيت التطبيق على الهاتف"
+                    class="hidden px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/40 transition items-center gap-1.5 text-xs sm:text-sm font-bold shrink-0">
+                    <i data-lucide="smartphone" class="w-4 h-4"></i>
+                    <span>تثبيت التطبيق</span>
+                </button>
+
+                <!-- تصدير نسخة شاملة JSON -->
+                <button onclick="exportFullJSON()" title="حفظ نسخة احتياطية شاملة (البيانات + الصور)"
+                    class="p-2.5 sm:px-3 sm:py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/80 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold shrink-0">
+                    <i data-lucide="database-backup" class="w-4 h-4 text-sky-400"></i>
+                    <span class="hidden lg:inline">نسخة شاملة</span>
+                </button>
+
+                <!-- استيراد نسخة شاملة JSON -->
+                <label title="استرجاع نسخة احتياطية شاملة (JSON)"
+                    class="cursor-pointer p-2.5 sm:px-3 sm:py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/80 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold shrink-0">
+                    <i data-lucide="folder-up" class="w-4 h-4 text-purple-400"></i>
+                    <span class="hidden lg:inline">استرجاع</span>
+                    <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importFullJSON(event)">
+                </label>
+
+                <!-- تصدير Excel/CSV -->
+                <button onclick="exportToCSV()" title="تصدير إلى Excel/CSV"
+                    class="p-2.5 sm:px-3 sm:py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/80 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold shrink-0">
+                    <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
+                    <span class="hidden xl:inline">تصدير Excel</span>
+                </button>
+
+                <!-- استيراد CSV -->
+                <label title="استيراد ملف CSV"
+                    class="cursor-pointer p-2.5 sm:px-3 sm:py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/80 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold shrink-0">
+                    <i data-lucide="upload" class="w-4 h-4 text-amber-400"></i>
+                    <span class="hidden xl:inline">استيراد</span>
+                    <input type="file" id="importInput" accept=".csv" class="hidden" onchange="importFromCSV(event)">
+                </label>
+
+                <!-- زر إضافة مشترك جديد -->
+                <button onclick="openModal()"
+                    class="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 transition flex items-center gap-1.5 active:scale-95 shrink-0">
+                    <i data-lucide="user-plus" class="w-4 h-4 stroke-[2.5]"></i>
+                    <span>مشترك جديد</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- بانر التنبيهات الذكي -->
+        <div id="alertBanner" class="hidden rounded-2xl bg-gradient-to-l from-amber-500/15 via-red-500/10 to-slate-900 border border-amber-500/30 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 animate-pulse">
+                    <i data-lucide="bell-ring" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-amber-300 text-sm sm:text-base" id="alertBannerTitle">تنبيهات التجديد اليومية</h3>
+                    <p class="text-xs sm:text-sm text-slate-300" id="alertBannerDesc">يوجد مشتركين بحاجة إلى تجديد اشتراكهم.</p>
+                </div>
+            </div>
+            <button onclick="setFilter('attention')" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold transition text-center">
+                عرض المستحقين للتجديد
+            </button>
+        </div>
+
+        <!-- بطاقات الإحصائيات السريعة (4 بطاقات أساسية) -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <!-- إجمالي المشتركين -->
+            <div onclick="setFilter('all')" class="cursor-pointer rounded-2xl bg-[#131A2A] border border-slate-800/90 hover:border-slate-600 p-4 sm:p-5 transition group relative overflow-hidden">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-slate-400 text-xs sm:text-sm font-semibold">إجمالي المشتركين</span>
+                    <div class="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center group-hover:scale-110 transition">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="statTotal" class="text-2xl sm:text-3xl font-black text-white">0</span>
+                    <span class="text-xs text-slate-500">عضو</span>
+                </div>
+            </div>
+
+            <!-- اشتراكات سارية -->
+            <div onclick="setFilter('active')" class="cursor-pointer rounded-2xl bg-[#131A2A] border border-slate-800/90 hover:border-emerald-500/50 p-4 sm:p-5 transition group relative overflow-hidden">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-slate-400 text-xs sm:text-sm font-semibold">اشتراكات سارية</span>
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center group-hover:scale-110 transition">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="statActive" class="text-2xl sm:text-3xl font-black text-emerald-400">0</span>
+                    <span class="text-xs text-emerald-500/70">نشط</span>
+                </div>
+            </div>
+
+            <!-- قاربت على الانتهاء -->
+            <div onclick="setFilter('expiring')" class="cursor-pointer rounded-2xl bg-[#131A2A] border border-slate-800/90 hover:border-amber-500/50 p-4 sm:p-5 transition group relative overflow-hidden">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-slate-400 text-xs sm:text-sm font-semibold">قرب ينتهي (≤ 3 أيام)</span>
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center group-hover:scale-110 transition">
+                        <i data-lucide="clock" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="statExpiring" class="text-2xl sm:text-3xl font-black text-amber-400">0</span>
+                    <span class="text-xs text-amber-500/70">تنبيه</span>
+                </div>
+            </div>
+
+            <!-- اشتراكات منتهية -->
+            <div onclick="setFilter('expired')" class="cursor-pointer rounded-2xl bg-[#131A2A] border border-slate-800/90 hover:border-rose-500/50 p-4 sm:p-5 transition group relative overflow-hidden">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-slate-400 text-xs sm:text-sm font-semibold">اشتراكات منتهية</span>
+                    <div class="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center group-hover:scale-110 transition">
+                        <i data-lucide="alert-octagon" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="statExpired" class="text-2xl sm:text-3xl font-black text-rose-400">0</span>
+                    <span class="text-xs text-rose-500/70">منتهي</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- بطاقتا مجمع المدفوعات وإجمالي الباقي -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <!-- مجمع إجمالي المدفوعات (إجمالي المحصّل) -->
+            <div class="rounded-2xl bg-[#131A2A] border border-slate-800/90 p-4 sm:p-5 flex items-center justify-between">
+                <div>
+                    <span class="text-slate-400 text-xs sm:text-sm font-semibold block mb-1">إجمالي المحصّل (المدفوعات)</span>
+                    <div class="flex items-baseline gap-2">
+                        <span id="statTotalCollected" class="text-2xl sm:text-3xl font-black text-emerald-400">0</span>
+                        <span class="text-xs text-slate-400 font-bold">ج.م</span>
+                    </div>
+                </div>
+                <div class="w-11 h-11 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                    <i data-lucide="wallet" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <!-- مجمع إجمالي الباقي (يعمل كزر فلترة سريع) -->
+            <div onclick="setFilter('has_due')" class="cursor-pointer rounded-2xl bg-[#131A2A] border border-slate-800/90 hover:border-amber-500/50 p-4 sm:p-5 flex items-center justify-between transition group">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-slate-400 text-xs sm:text-sm font-semibold">إجمالي الباقي</span>
+                        <span id="statDueMembersBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">0 أعضاء</span>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="statTotalRemaining" class="text-2xl sm:text-3xl font-black text-amber-400">0</span>
+                        <span class="text-xs text-slate-400 font-bold">ج.م</span>
+                    </div>
+                </div>
+                <div class="w-11 h-11 rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center group-hover:scale-110 transition shrink-0">
+                    <i data-lucide="coins" class="w-6 h-6"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- شريط البحث والفلاتر -->
+        <section class="bg-[#131A2A] border border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <!-- مربع البحث -->
+            <div class="relative flex-1">
+                <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="text" id="searchInput" oninput="renderMembers()" placeholder="ابحث باسم المشترك أو رقم الهاتف..."
+                    class="w-full bg-[#0B0F19] border border-slate-700/80 focus:border-emerald-500 rounded-xl py-2.5 pr-11 pl-4 text-sm text-white placeholder-slate-500 outline-none transition">
+            </div>
+
+            <!-- أزرار الفلترة -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 no-scrollbar" id="filterButtons">
+                <button data-filter="all" onclick="setFilter('all')" class="filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-emerald-500 text-slate-950">
+                    الكل
+                </button>
+                <button data-filter="active" onclick="setFilter('active')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-[#0B0F19] text-slate-400 hover:text-white border border-slate-800">
+                    ساري ✅
+                </button>
+                <button data-filter="expiring" onclick="setFilter('expiring')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-[#0B0F19] text-slate-400 hover:text-white border border-slate-800">
+                    قرب ينتهي ⚠️
+                </button>
+                <button data-filter="expired" onclick="setFilter('expired')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-[#0B0F19] text-slate-400 hover:text-white border border-slate-800">
+                    منتهي ❌
+                </button>
+                <button data-filter="has_due" onclick="setFilter('has_due')" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-[#0B0F19] text-slate-400 hover:text-white border border-slate-800 flex items-center gap-1.5">
+                    <span>عليه باقي 💰</span>
+                    <span id="filterDueCount" class="px-1.5 py-0.2 rounded-full text-[11px] bg-amber-500/20 text-amber-400">0</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- عرض المشتركين: جدول للكمبيوتر + بطاقات احترافية للموبايل -->
+        <section>
+            <!-- جدول الشاشات الكبيرة (Desktop Table) -->
+            <div class="hidden lg:block bg-[#131A2A] border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead>
+                            <tr class="bg-[#0B0F19]/80 border-b border-slate-800 text-slate-400 text-xs uppercase">
+                                <th class="py-4 px-5 font-bold">المشترك</th>
+                                <th class="py-4 px-4 font-bold">الباقة والمدة</th>
+                                <th class="py-4 px-4 font-bold">تاريخ البداية</th>
+                                <th class="py-4 px-4 font-bold">تاريخ الانتهاء</th>
+                                <th class="py-4 px-4 font-bold">المتبقي / الحالة</th>
+                                <th class="py-4 px-4 font-bold">المدفوع / الباقي</th>
+                                <th class="py-4 px-5 font-bold text-center">الإجراءات السريعة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="desktopTableBody" class="divide-y divide-slate-800/70 text-sm">
+                            <!-- يتم تعبئة الصفوف عبر JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- بطاقات الموبايل والتابلت (Mobile Cards) -->
+            <div id="mobileCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 lg:hidden">
+                <!-- يتم تعبئة البطاقات عبر JavaScript -->
+            </div>
+
+            <!-- حالة عدم وجود نتائج -->
+            <div id="emptyState" class="hidden bg-[#131A2A] border border-slate-800 rounded-2xl p-10 text-center space-y-3">
+                <div class="w-16 h-16 rounded-2xl bg-slate-800/80 text-slate-500 flex items-center justify-center mx-auto">
+                    <i data-lucide="user-x" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white">لا يوجد مشتركين مطابقين</h3>
+                <p class="text-sm text-slate-400 max-w-md mx-auto">لم يتم العثور على أي مشتركين في هذه القائمة. يمكنك إضافة مشترك جديد أو تغيير خيارات البحث والفلترة.</p>
+                <button onclick="openModal()" class="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>إضافة أول مشترك</span>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- نافذة إضافة / تعديل مشترك (Modal) -->
+    <div id="memberModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-[#131A2A] border border-slate-700 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl transform transition-all my-auto">
+            <!-- رأس النافذة -->
+            <div class="px-6 py-4 bg-[#0B0F19] border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="user-check" class="w-4 h-4"></i>
+                    </div>
+                    <h2 id="modalTitle" class="text-lg font-extrabold text-white">إضافة مشترك جديد</h2>
+                </div>
+                <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- نموذج البيانات -->
+            <form id="memberForm" onsubmit="saveMember(event)" class="p-6 space-y-4">
+                <input type="hidden" id="memberId">
+
+                <!-- اسم المشترك -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">اسم المشترك بالكامل <span class="text-rose-500">*</span></label>
+                    <input type="text" id="memberName" required placeholder="مثال: أحمد محمود محمد"
+                        class="w-full bg-[#0B0F19] border border-slate-700 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none transition">
+                </div>
+
+                <!-- رقم الهاتف -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">رقم الهاتف (واتساب) <span class="text-rose-500">*</span></label>
+                    <input type="tel" id="memberPhone" required placeholder="مثال: 01012345678" dir="ltr"
+                        class="w-full bg-[#0B0F19] border border-slate-700 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-sm text-white text-right outline-none transition">
+                    <p class="text-[11px] text-slate-500 mt-1">يُستخدم لإرسال إشعارات التجديد مباشرة عبر واتساب.</p>
+                </div>
+
+                <!-- نوع الاشتراك والمدة -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">نوع الباقة <span class="text-rose-500">*</span></label>
+                        <select id="planType" onchange="handlePlanChange()"
+                            class="w-full bg-[#0B0F19] border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
+                            <option value="30" data-label="اشتراك شهري">شهري (30 يوم)</option>
+                            <option value="90" data-label="اشتراك 3 شهور">3 شهور (90 يوم)</option>
+                            <option value="180" data-label="اشتراك 6 شهور">6 شهور (180 يوم)</option>
+                            <option value="365" data-label="اشتراك سنوي">سنوي (365 يوم)</option>
+                            <option value="custom" data-label="اشتراك مخصص">مدة مخصصة...</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">المدة بالأيام <span class="text-rose-500">*</span></label>
+                        <input type="number" id="durationDays" min="1" max="1000" value="30" required oninput="updatePreviewEndDate()"
+                            class="w-full bg-[#0B0F19] border border-slate-700 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none transition">
+                    </div>
+                </div>
+
+                <!-- تاريخ البداية -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">تاريخ بداية الاشتراك <span class="text-rose-500">*</span></label>
+                    <input type="date" id="startDate" required onchange="updatePreviewEndDate()"
+                        class="w-full bg-[#0B0F19] border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
+                </div>
+
+                <!-- المبلغ المدفوع والمبلغ الباقي -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">المبلغ المدفوع</label>
+                        <div class="relative">
+                            <input type="number" id="amountPaid" min="0" step="any" placeholder="مثال: 300"
+                                class="w-full bg-[#0B0F19] border border-slate-700 focus:border-emerald-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none transition">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-bold">ج.م</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-amber-300 mb-1.5">المبلغ الباقي (عليه)</label>
+                        <div class="relative">
+                            <input type="number" id="remainingAmount" min="0" step="any" placeholder="مثال: 150"
+                                class="w-full bg-[#0B0F19] border border-slate-700 focus:border-amber-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none transition">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-amber-500/80 font-bold">ج.م</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- معاينة تاريخ الانتهاء المحسوب تلقائياً -->
+                <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-3 flex items-center justify-between text-xs">
+                    <span class="text-slate-300 flex items-center gap-1.5">
+                        <i data-lucide="calendar-check" class="w-4 h-4 text-emerald-400"></i>
+                        تاريخ انتهاء الاشتراك المتوقع:
+                    </span>
+                    <span id="previewEndDate" class="font-extrabold text-emerald-400 text-sm">--/--/----</span>
+                </div>
+
+                <!-- أزرار الحفظ والإلغاء -->
+                <div class="pt-2 flex items-center gap-3">
+                    <button type="submit" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-3 rounded-xl text-sm shadow-lg shadow-emerald-500/20 transition active:scale-95">
+                        حفظ البيانات
+                    </button>
+                    <button type="button" onclick="closeModal()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة تأكيد الحذف المخصصة -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="bg-[#131A2A] border border-slate-700 rounded-2xl w-full max-w-sm p-6 text-center space-y-4 shadow-2xl">
+            <div class="w-14 h-14 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center mx-auto">
+                <i data-lucide="trash-2" class="w-7 h-7"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-extrabold text-white">حذف المشترك؟</h3>
+                <p id="deleteModalText" class="text-sm text-slate-400 mt-1">هل أنت متأكد من حذف بيانات هذا المشترك نهائياً؟</p>
+            </div>
+            <div class="flex items-center gap-3 pt-2">
+                <button id="confirmDeleteBtn" class="flex-1 bg-rose-600 hover:bg-rose-500 text-white font-bold py-2.5 rounded-xl text-sm transition">
+                    نعم، احذف
+                </button>
+                <button onclick="closeDeleteModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2.5 rounded-xl text-sm transition">
+                    تراجع
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة ملف العميل الخاص (الوزن، الطول، مؤشر BMI، الصور، وسجل التطور) -->
+    <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-[#131A2A] border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl my-auto">
+            <!-- رأس الملف الشخصي -->
+            <div class="px-5 py-4 bg-[#0B0F19] border-b border-slate-800 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <div id="profileAvatarPreview" class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center overflow-hidden shrink-0">
+                        <i data-lucide="user" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 id="profileMemberName" class="text-base sm:text-lg font-black text-white">ملف المتدرب</h2>
+                        <p id="profileMemberSub" class="text-xs text-slate-400 font-mono">01000000000</p>
+                    </div>
+                </div>
+                <button onclick="closeProfileModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- محتوى الملف القابل للتمرير -->
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-6 flex-1">
+                <!-- ملخص القياسات الحالية -->
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+                    <div class="bg-[#0B0F19] border border-slate-800 rounded-xl p-3 text-center">
+                        <span class="block text-[11px] text-slate-400 mb-1">آخر وزن</span>
+                        <span id="profileCurrentWeight" class="text-lg sm:text-xl font-black text-emerald-400">--</span>
+                        <span class="text-[11px] text-slate-500">كجم</span>
+                    </div>
+                    <div class="bg-[#0B0F19] border border-slate-800 rounded-xl p-3 text-center">
+                        <span class="block text-[11px] text-slate-400 mb-1">الطول</span>
+                        <span id="profileCurrentHeight" class="text-lg sm:text-xl font-black text-blue-400">--</span>
+                        <span class="text-[11px] text-slate-500">سم</span>
+                    </div>
+                    <div class="bg-[#0B0F19] border border-slate-800 rounded-xl p-3 text-center">
+                        <span class="block text-[11px] text-slate-400 mb-1">مؤشر الكتلة BMI</span>
+                        <span id="profileCurrentBMI" class="text-lg sm:text-xl font-black text-amber-400">--</span>
+                        <span id="profileBMILabel" class="block text-[10px] text-slate-400 mt-0.5">--</span>
+                    </div>
+                </div>
+
+                <!-- نموذج إضافة قياس جديد وصورة تطور -->
+                <form id="progressForm" onsubmit="addProgressEntry(event)" class="bg-[#0B0F19]/90 border border-slate-800 rounded-2xl p-4 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                            <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i>
+                            <span>تسجيل قياس وصورة تطور جديدة</span>
+                        </h3>
+                        <span class="text-[11px] text-slate-500">يُحفظ تلقائياً</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1">الوزن (كجم) <span class="text-rose-500">*</span></label>
+                            <input type="number" id="entryWeight" step="0.1" min="20" max="350" required placeholder="مثال: 82.5"
+                                class="w-full bg-[#131A2A] border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-sm text-white outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1">الطول (سم) <span class="text-rose-500">*</span></label>
+                            <input type="number" id="entryHeight" step="0.5" min="80" max="250" required placeholder="مثال: 178"
+                                class="w-full bg-[#131A2A] border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-sm text-white outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1">تاريخ القياس <span class="text-rose-500">*</span></label>
+                            <input type="date" id="entryDate" required
+                                class="w-full bg-[#131A2A] border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-sm text-white outline-none transition">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1">ملاحظات المدرب / التطور</label>
+                            <input type="text" id="entryNote" placeholder="مثال: نزول 2 كيلو دهون وزيادة الكتلة العضلية"
+                                class="w-full bg-[#131A2A] border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-sm text-white outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1">صورة التطور (قبل / بعد)</label>
+                            <label class="cursor-pointer w-full bg-[#131A2A] hover:bg-slate-800 border border-dashed border-emerald-500/50 rounded-xl px-3.5 py-2 text-xs font-bold text-emerald-400 flex items-center justify-center gap-2 transition">
+                                <i data-lucide="camera" class="w-4 h-4"></i>
+                                <span id="entryPhotoLabel">اختر صورة من الجهاز</span>
+                                <input type="file" id="entryPhotoInput" accept="image/*" class="hidden" onchange="handleProgressPhotoSelect(event)">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- معاينة الصورة قبل الحفظ -->
+                    <div id="entryPhotoPreviewBox" class="hidden items-center justify-between bg-[#131A2A] border border-slate-700 rounded-xl p-2.5">
+                        <div class="flex items-center gap-3">
+                            <img id="entryPhotoPreviewImg" src="" alt="معاينة" class="w-12 h-12 rounded-lg object-cover border border-slate-600">
+                            <span class="text-xs text-slate-300 font-semibold">تم تجهيز الصورة وضغطها للحفظ</span>
+                        </div>
+                        <button type="button" onclick="clearPendingPhoto()" class="text-xs text-rose-400 hover:text-rose-300 font-bold px-2 py-1">إزالة</button>
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>إضافة إلى سجل التطور</span>
+                    </button>
+                </form>
+
+                <!-- سجل التطور والصور -->
+                <div class="space-y-3">
+                    <h3 class="text-sm font-extrabold text-white flex items-center justify-between">
+                        <span class="flex items-center gap-2">
+                            <i data-lucide="history" class="w-4 h-4 text-amber-400"></i>
+                            <span>سجل القياسات وصور التطور</span>
+                        </span>
+                        <span id="progressCountBadge" class="text-xs bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full">0 سجل</span>
+                    </h3>
+                    <div id="progressTimeline" class="space-y-3">
+                        <!-- يتم تعبئته عبر JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إعداد Google Client ID للربط السحابي مع Google Drive -->
+    <div id="googleSetupModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-[#131A2A] border border-slate-700 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl my-auto">
+            <!-- رأس النافذة -->
+            <div class="px-6 py-4 bg-[#0B0F19] border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="cloud" class="w-4 h-4"></i>
+                    </div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-white">إعداد الحفظ السحابي على Google Drive</h2>
+                </div>
+                <button onclick="closeGoogleSetupModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- محتوى الإعداد -->
+            <div class="p-6 space-y-4 text-sm">
+                <p class="text-xs text-slate-300 leading-relaxed">
+                    لربط تطبيق <span class="text-emerald-400 font-bold">FORMA GYM</span> بحسابك على جوجل وحفظ ملف <code class="bg-slate-800 px-1.5 py-0.5 rounded text-amber-300">FORMA_GYM_Cloud_Backup.json</code> تلقائياً في Google Drive، أدخل معرف <span class="font-bold text-white">Google Client ID</span> المجاني الخاص برابط موقعك:
+                </p>
+
+                <!-- خطوات سريعة في 3 نقاط -->
+                <div class="bg-[#0B0F19] border border-slate-800 rounded-xl p-3.5 space-y-2.5 text-xs text-slate-300">
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 font-black flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <span>افتح <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer" class="text-emerald-400 underline font-bold">Google Cloud Console</a> وأنشئ مشروعاً جديداً، ثم فعّل <strong class="text-white">Google Drive API</strong> من المكتبة.</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 font-black flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <span>من <strong class="text-white">Credentials</strong> اختر <strong class="text-white">Create Credentials &rarr; OAuth client ID &rarr; Web application</strong> وأضف رابط موقعك الحالي في <strong class="text-amber-300">Authorized JavaScript origins</strong>:
+                            <div class="mt-1.5 flex items-center gap-1.5 bg-[#131A2A] border border-slate-700 rounded-lg px-2.5 py-1.5">
+                                <code id="currentOriginDisplay" class="text-[11px] text-emerald-300 font-mono truncate flex-1 text-left" dir="ltr"></code>
+                                <button type="button" onclick="copyCurrentOrigin()" class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-white text-[10px] font-bold shrink-0">نسخ</button>
+                            </div>
+                        </span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 font-black flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <span>انسخ <strong class="text-white">Client ID</strong> والصقه بالأسفل ثم اضغط حفظ وتفعيل.</span>
+                    </div>
+                </div>
+
+                <form onsubmit="saveGoogleClientId(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1.5">معرف Google Client ID</label>
+                        <input type="text" id="googleClientIdInput" dir="ltr" placeholder="1234567890-xxxxxxxx.apps.googleusercontent.com"
+                            class="w-full bg-[#0B0F19] border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono outline-none transition">
+                    </div>
+
+                    <div class="flex items-center gap-2.5 pt-1">
+                        <button type="submit" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition">
+                            حفظ وتفعيل الاتصال بجوجل
+                        </button>
+                        <button type="button" onclick="closeGoogleSetupModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs sm:text-sm transition">
+                            إغلاق
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- حاوية الإشعارات السريعة (Toast Container) -->
+    <div id="toastContainer" class="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // ==========================================
+        // 1. إدارة الحالة والتخزين الدائم (State & Storage)
+        // ==========================================
+        const STORAGE_KEY = 'forma_gym_members_v1';
+        const LEGACY_STORAGE_KEY = 'pro_gym_members_v1';
+        const UPDATED_AT_KEY = 'forma_gym_last_updated_v1';
+        let members = [];
+        let currentFilter = 'all';
+
+        // طلب صلاحية التخزين الدائم من المتصفح لحماية البيانات على الهاتف
+        async function requestPersistentStorage() {
+            try {
+                if (navigator.storage && navigator.storage.persist) {
+                    await navigator.storage.persist();
+                }
+            } catch (err) {
+                console.warn('Storage persist check skipped:', err);
+            }
+        }
+
+        function getTodayStr(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function getInitialDemoData() {
+            return [
+                {
+                    id: 'demo-1',
+                    name: 'كابتن كريم عبد العزيز',
+                    phone: '01012345678',
+                    planName: 'اشتراك شهري',
+                    duration: 30,
+                    startDate: getTodayStr(-10),
+                    amount: 450,
+                    remainingAmount: 0,
+                    progress: []
+                },
+                {
+                    id: 'demo-2',
+                    name: 'أحمد سامي محمود',
+                    phone: '01123456789',
+                    planName: 'اشتراك شهري',
+                    duration: 30,
+                    startDate: getTodayStr(-28),
+                    amount: 300,
+                    remainingAmount: 150,
+                    progress: []
+                },
+                {
+                    id: 'demo-3',
+                    name: 'محمود طارق السيد',
+                    phone: '01234567890',
+                    planName: 'اشتراك 3 شهور',
+                    duration: 90,
+                    startDate: getTodayStr(-93),
+                    amount: 1100,
+                    remainingAmount: 0,
+                    progress: []
+                },
+                {
+                    id: 'demo-4',
+                    name: 'عمر خالد إبراهيم',
+                    phone: '01555544433',
+                    planName: 'اشتراك سنوي',
+                    duration: 365,
+                    startDate: getTodayStr(-45),
+                    amount: 3000,
+                    remainingAmount: 500,
+                    progress: []
+                }
+            ];
+        }
+
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+                if (saved) {
+                    members = JSON.parse(saved).map(m => ({
+                        ...m,
+                        amount: Number(m.amount) || 0,
+                        remainingAmount: Number(m.remainingAmount) || 0,
+                        progress: Array.isArray(m.progress) ? m.progress : []
+                    }));
+                    saveData(true);
+                } else {
+                    members = getInitialDemoData();
+                    saveData(true);
+                }
+            } catch (e) {
+                members = getInitialDemoData();
+            }
+        }
+
+        function saveData(skipCloudTrigger = false) {
+            try {
+                const nowIso = new Date().toISOString();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(members));
+                localStorage.setItem(UPDATED_AT_KEY, nowIso);
+                if (!skipCloudTrigger) {
+                    scheduleCloudAutoSave();
+                }
+            } catch (e) {
+                showToast('مساحة التخزين ممتلئة، يرجى تصدير نسخة شاملة JSON', 'error');
+            }
+        }
+
+        // ==========================================
+        // 2. الحسابات التلقائية للاشتراك والمدة
+        // ==========================================
+        function calculateSubscriptionDetails(member) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const start = new Date(member.startDate + 'T00:00:00');
+            const end = new Date(start);
+            end.setDate(end.getDate() + Number(member.duration));
+            end.setHours(0, 0, 0, 0);
+
+            const diffTime = end.getTime() - today.getTime();
+            const remainingDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            const endDateStr = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
+
+            let status = 'active';
+            let statusLabel = 'ساري';
+            let badgeClass = 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+            let daysText = `متبقي ${remainingDays} يوم`;
+
+            if (remainingDays < 0) {
+                status = 'expired';
+                statusLabel = 'منتهي';
+                badgeClass = 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+                daysText = `منتهي منذ ${Math.abs(remainingDays)} يوم`;
+            } else if (remainingDays === 0) {
+                status = 'expiring';
+                statusLabel = 'ينتهي اليوم';
+                badgeClass = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+                daysText = 'ينتهي اليوم!';
+            } else if (remainingDays <= 3) {
+                status = 'expiring';
+                statusLabel = 'قرب ينتهي';
+                badgeClass = 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+                daysText = remainingDays === 1 ? 'متبقي يوم واحد' : `متبقي ${remainingDays} أيام`;
+            }
+
+            return {
+                endDateStr,
+                remainingDays,
+                status,
+                statusLabel,
+                badgeClass,
+                daysText
+            };
+        }
+
+        function formatDateDisplay(dateStr) {
+            if (!dateStr) return '-';
+            return dateStr.replace(/-/g, '/');
+        }
+
+        // ==========================================
+        // 3. رابط الواتساب التلقائي برسالة مخصصة
+        // ==========================================
+        function buildWhatsAppLink(member, calc) {
+            let cleanPhone = String(member.phone).replace(/\D/g, '');
+            if (cleanPhone.startsWith('01') && cleanPhone.length === 11) {
+                cleanPhone = '2' + cleanPhone;
+            } else if (cleanPhone.startsWith('05') && cleanPhone.length === 10) {
+                cleanPhone = '966' + cleanPhone.substring(1);
+            }
+
+            const dueNote = Number(member.remainingAmount) > 0
+                ? `\n- المبلغ المتبقي من الاشتراك: *${member.remainingAmount} ج.م*`
+                : '';
+
+            let message = '';
+            if (calc.status === 'expired') {
+                message = `أهلاً كابتن *${member.name}* 💪\nنود تذكيرك بأن اشتراكك في *FORMA GYM* (${member.planName}) قد *انتهى* بتاريخ ${formatDateDisplay(calc.endDateStr)}.${dueNote}\nفي انتظار تشريفك لتجديد الاشتراك ومواصلة التمرين! 🏋️‍♂️🔥`;
+            } else if (calc.status === 'expiring') {
+                message = `أهلاً كابتن *${member.name}* 💪\nتذكير ودي بأن اشتراكك في *FORMA GYM* (${member.planName}) *قارب على الانتهاء* (${calc.daysText} - ينتهي في ${formatDateDisplay(calc.endDateStr)}).${dueNote}\nنتمنى لك تمريناً موفقاً! 🏋️‍♂️`;
+            } else {
+                message = `أهلاً كابتن *${member.name}* 💪\nتفاصيل اشتراكك الحالي في *FORMA GYM*:\n- الباقة: ${member.planName}\n- ينتهي في: ${formatDateDisplay(calc.endDateStr)} (${calc.daysText})${dueNote}\nعاش يا بطل! 🏋️‍♂️`;
+            }
+
+            return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+        }
+
+        // ==========================================
+        // 4. تحديث الإحصائيات وعرض القائمة
+        // ==========================================
+        function setFilter(filter) {
+            currentFilter = filter;
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const btnFilter = btn.getAttribute('data-filter');
+                const isActive = btnFilter === filter || (filter === 'attention' && btnFilter === 'expiring');
+                if (isActive) {
+                    btn.className = 'filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-emerald-500 text-slate-950 flex items-center gap-1.5';
+                } else {
+                    btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-[#0B0F19] text-slate-400 hover:text-white border border-slate-800 flex items-center gap-1.5';
+                }
+            });
+
+            renderMembers();
+        }
+
+        function renderMembers() {
+            const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+
+            let total = members.length;
+            let activeCount = 0;
+            let expiringCount = 0;
+            let expiredCount = 0;
+            let totalCollected = 0;
+            let totalRemaining = 0;
+            let dueMembersCount = 0;
+
+            const enrichedMembers = members.map(m => {
+                const calc = calculateSubscriptionDetails(m);
+                if (calc.status === 'active') activeCount++;
+                else if (calc.status === 'expiring') expiringCount++;
+                else if (calc.status === 'expired') expiredCount++;
+
+                const paid = Number(m.amount) || 0;
+                const due = Number(m.remainingAmount) || 0;
+                totalCollected += paid;
+                totalRemaining += due;
+                if (due > 0) dueMembersCount++;
+
+                return { ...m, calc };
+            });
+
+            enrichedMembers.sort((a, b) => a.calc.remainingDays - b.calc.remainingDays);
+
+            // تحديث البطاقات الأساسية
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statActive').textContent = activeCount;
+            document.getElementById('statExpiring').textContent = expiringCount;
+            document.getElementById('statExpired').textContent = expiredCount;
+
+            // تحديث مجمع المدفوعات والباقي
+            document.getElementById('statTotalCollected').textContent = totalCollected.toLocaleString('en-US');
+            document.getElementById('statTotalRemaining').textContent = totalRemaining.toLocaleString('en-US');
+            document.getElementById('statDueMembersBadge').textContent = `${dueMembersCount} ${dueMembersCount === 1 ? 'عضو' : 'أعضاء'}`;
+            document.getElementById('filterDueCount').textContent = dueMembersCount;
+
+            // تحديث بانر التنبيهات العلوي
+            const alertBanner = document.getElementById('alertBanner');
+            const attentionTotal = expiringCount + expiredCount;
+            if (attentionTotal > 0) {
+                alertBanner.classList.remove('hidden');
+                document.getElementById('alertBannerDesc').textContent =
+                    `يوجد (${expiringCount}) اشتراك قارب على الانتهاء و (${expiredCount}) اشتراك منتهي بحاجة للتواصل والتجديد.`;
+            } else {
+                alertBanner.classList.add('hidden');
+            }
+
+            // تطبيق الفلتر والبحث
+            const filtered = enrichedMembers.filter(m => {
+                const matchesSearch = m.name.toLowerCase().includes(searchQuery) ||
+                                      String(m.phone).includes(searchQuery);
+                if (!matchesSearch) return false;
+
+                if (currentFilter === 'all') return true;
+                if (currentFilter === 'attention') return m.calc.status === 'expiring' || m.calc.status === 'expired';
+                if (currentFilter === 'has_due') return (Number(m.remainingAmount) || 0) > 0;
+                return m.calc.status === currentFilter;
+            });
+
+            const desktopTbody = document.getElementById('desktopTableBody');
+            const mobileContainer = document.getElementById('mobileCardsContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            desktopTbody.innerHTML = '';
+            mobileContainer.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filtered.forEach(m => {
+                const waLink = buildWhatsAppLink(m, m.calc);
+                const paidVal = Number(m.amount) || 0;
+                const dueVal = Number(m.remainingAmount) || 0;
+                const amountDisplay = paidVal > 0 ? `${paidVal} ج.م` : '-';
+                const dueBadgeHtml = dueVal > 0
+                    ? `<div class="text-[11px] font-bold text-amber-400 mt-0.5">باقي: ${dueVal} ج.م</div>`
+                    : '';
+
+                // زر السداد السريع يظهر فقط إذا كان على المشترك باقي
+                const settleDesktopBtn = dueVal > 0
+                    ? `<button onclick="settleDue('${m.id}')" title="تسوية وسداد المبلغ المتبقي (${dueVal} ج.م)"
+                        class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 border border-emerald-500/40 transition flex items-center gap-1 text-xs font-extrabold">
+                        <i data-lucide="banknote" class="w-3.5 h-3.5"></i>
+                        <span>سداد</span>
+                       </button>`
+                    : '';
+
+                const settleMobileBtn = dueVal > 0
+                    ? `<button onclick="settleDue('${m.id}')"
+                        class="py-2.5 px-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-extrabold text-xs flex items-center justify-center gap-1 transition">
+                        <i data-lucide="banknote" class="w-3.5 h-3.5"></i>
+                        <span>سداد</span>
+                       </button>`
+                    : '';
+
+                // 1. صف الجدول للكمبيوتر
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/40 transition group';
+                tr.innerHTML = `
+                    <td class="py-4 px-5">
+                        <button onclick="openProfileModal('${m.id}')" class="text-right group/name block">
+                            <div class="font-bold text-white group-hover/name:text-emerald-400 transition text-base">
+                                ${escapeHTML(m.name)}
+                            </div>
+                            <div class="text-xs text-slate-400 font-mono mt-0.5" dir="ltr">${escapeHTML(m.phone)}</div>
+                        </button>
+                    </td>
+                    <td class="py-4 px-4">
+                        <div class="font-semibold text-slate-200">${escapeHTML(m.planName)}</div>
+                        <div class="text-xs text-slate-500">${m.duration} يوم</div>
+                    </td>
+                    <td class="py-4 px-4 text-slate-300 font-mono text-xs">${formatDateDisplay(m.startDate)}</td>
+                    <td class="py-4 px-4 text-slate-300 font-mono text-xs font-bold">${formatDateDisplay(m.calc.endDateStr)}</td>
+                    <td class="py-4 px-4">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${m.calc.badgeClass}">
+                            ${m.calc.statusLabel} • ${m.calc.daysText}
+                        </span>
+                    </td>
+                    <td class="py-4 px-4 text-xs">
+                        <div class="text-slate-300 font-bold">${amountDisplay}</div>
+                        ${dueBadgeHtml}
+                    </td>
+                    <td class="py-4 px-5">
+                        <div class="flex items-center justify-center gap-1.5">
+                            ${settleDesktopBtn}
+                            <button onclick="openProfileModal('${m.id}')" title="ملف الوزن والطول وصور التطور"
+                                class="px-3 py-1.5 rounded-xl bg-blue-500/15 hover:bg-blue-500 text-blue-400 hover:text-white border border-blue-500/30 transition flex items-center gap-1 text-xs font-bold">
+                                <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                                <span>التطور</span>
+                            </button>
+                            <a href="${waLink}" target="_blank" rel="noopener noreferrer" title="إرسال تذكير واتساب"
+                                class="px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 transition flex items-center gap-1.5 text-xs font-bold">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                <span>واتساب</span>
+                            </a>
+                            <button onclick="quickRenew('${m.id}')" title="تجديد سريع لنفس الباقة"
+                                class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500 text-amber-400 hover:text-slate-950 border border-amber-500/30 transition flex items-center gap-1 text-xs font-bold">
+                                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                                <span>تجديد</span>
+                            </button>
+                            <button onclick="openModal('${m.id}')" title="تعديل"
+                                class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+                                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="askDelete('${m.id}', '${escapeHTML(m.name)}')" title="حذف"
+                                class="p-2 rounded-xl bg-slate-800 hover:bg-rose-600/20 text-slate-400 hover:text-rose-400 transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                desktopTbody.appendChild(tr);
+
+                // 2. بطاقة الموبايل والتابلت
+                const card = document.createElement('div');
+                card.className = 'bg-[#131A2A] border border-slate-800 rounded-2xl p-4 space-y-3.5 shadow-lg relative';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div onclick="openProfileModal('${m.id}')" class="cursor-pointer">
+                            <h3 class="font-extrabold text-white hover:text-emerald-400 transition text-base">${escapeHTML(m.name)}</h3>
+                            <p class="text-xs text-slate-400 font-mono mt-0.5">${escapeHTML(m.phone)}</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0 ${m.calc.badgeClass}">
+                            ${m.calc.daysText}
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 bg-[#0B0F19] rounded-xl p-2.5 text-center border border-slate-800/80">
+                        <div>
+                            <span class="block text-[10px] text-slate-500">الباقة</span>
+                            <span class="text-xs font-bold text-slate-200">${escapeHTML(m.planName)}</span>
+                        </div>
+                        <div class="border-x border-slate-800">
+                            <span class="block text-[10px] text-slate-500">ينتهي في</span>
+                            <span class="text-xs font-bold text-emerald-400 font-mono">${formatDateDisplay(m.calc.endDateStr)}</span>
+                        </div>
+                        <div>
+                            <span class="block text-[10px] text-slate-500">المدفوع</span>
+                            <span class="text-xs font-bold text-slate-200">${amountDisplay}</span>
+                            ${dueVal > 0 ? `<span class="block text-[10px] font-bold text-amber-400">باقي: ${dueVal} ج.م</span>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 pt-1 flex-wrap">
+                        ${settleMobileBtn}
+                        <button onclick="openProfileModal('${m.id}')"
+                            class="py-2.5 px-2.5 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 text-blue-400 border border-blue-500/30 font-bold text-xs flex items-center justify-center gap-1 transition">
+                            <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                            <span>التطور</span>
+                        </button>
+                        <a href="${waLink}" target="_blank" rel="noopener noreferrer"
+                            class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-md shadow-emerald-600/20">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            <span>واتساب</span>
+                        </a>
+                        <button onclick="quickRenew('${m.id}')"
+                            class="py-2.5 px-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 font-bold text-xs flex items-center justify-center gap-1 transition">
+                            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                            <span>تجديد</span>
+                        </button>
+                        <button onclick="openModal('${m.id}')" aria-label="تعديل"
+                            class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                            <i data-lucide="edit-3" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="askDelete('${m.id}', '${escapeHTML(m.name)}')" aria-label="حذف"
+                            class="p-2.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-rose-400 transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+                mobileContainer.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 5. الإضافة، التعديل، السداد السريع، التجديد، والحذف
+        // ==========================================
+        function openModal(id = null) {
+            const modal = document.getElementById('memberModal');
+            const form = document.getElementById('memberForm');
+            form.reset();
+
+            if (id) {
+                const member = members.find(m => m.id === id);
+                if (!member) return;
+                document.getElementById('modalTitle').textContent = 'تعديل بيانات المشترك';
+                document.getElementById('memberId').value = member.id;
+                document.getElementById('memberName').value = member.name;
+                document.getElementById('memberPhone').value = member.phone;
+                document.getElementById('durationDays').value = member.duration;
+                document.getElementById('startDate').value = member.startDate;
+                document.getElementById('amountPaid').value = member.amount || '';
+                document.getElementById('remainingAmount').value = member.remainingAmount || '';
+
+                const planSelect = document.getElementById('planType');
+                const standardValues = ['30', '90', '180', '365'];
+                planSelect.value = standardValues.includes(String(member.duration)) ? String(member.duration) : 'custom';
+            } else {
+                document.getElementById('modalTitle').textContent = 'إضافة مشترك جديد';
+                document.getElementById('memberId').value = '';
+                document.getElementById('planType').value = '30';
+                document.getElementById('durationDays').value = 30;
+                document.getElementById('startDate').value = getTodayStr(0);
+                document.getElementById('amountPaid').value = '';
+                document.getElementById('remainingAmount').value = '';
+            }
+
+            updatePreviewEndDate();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('memberModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handlePlanChange() {
+            const select = document.getElementById('planType');
+            const durationInput = document.getElementById('durationDays');
+            if (select.value !== 'custom') {
+                durationInput.value = select.value;
+            } else {
+                durationInput.focus();
+            }
+            updatePreviewEndDate();
+        }
+
+        function updatePreviewEndDate() {
+            const startVal = document.getElementById('startDate').value;
+            const daysVal = Number(document.getElementById('durationDays').value) || 0;
+            const previewEl = document.getElementById('previewEndDate');
+
+            if (!startVal || daysVal <= 0) {
+                previewEl.textContent = '--/--/----';
+                return;
+            }
+
+            const d = new Date(startVal + 'T00:00:00');
+            d.setDate(d.getDate() + daysVal);
+            const formatted = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+            previewEl.textContent = formatted;
+        }
+
+        function saveMember(e) {
+            e.preventDefault();
+            const id = document.getElementById('memberId').value;
+            const name = document.getElementById('memberName').value.trim();
+            const phone = document.getElementById('memberPhone').value.trim();
+            const duration = Number(document.getElementById('durationDays').value);
+            const startDate = document.getElementById('startDate').value;
+            const amount = document.getElementById('amountPaid').value ? Number(document.getElementById('amountPaid').value) : 0;
+            const remainingAmount = document.getElementById('remainingAmount').value ? Number(document.getElementById('remainingAmount').value) : 0;
+
+            const select = document.getElementById('planType');
+            const planName = select.value === 'custom'
+                ? `اشتراك (${duration} يوم)`
+                : select.options[select.selectedIndex].getAttribute('data-label');
+
+            if (id) {
+                const idx = members.findIndex(m => m.id === id);
+                if (idx !== -1) {
+                    members[idx] = { ...members[idx], name, phone, planName, duration, startDate, amount, remainingAmount };
+                    showToast('تم تحديث بيانات المشترك بنجاح ✅');
+                }
+            } else {
+                const newMember = {
+                    id: 'mem-' + Date.now(),
+                    name,
+                    phone,
+                    planName,
+                    duration,
+                    startDate,
+                    amount,
+                    remainingAmount,
+                    progress: []
+                };
+                members.unshift(newMember);
+                showToast('تمت إضافة المشترك الجديد بنجاح 💪');
+            }
+
+            saveData();
+            closeModal();
+            renderMembers();
+        }
+
+        // زر السداد السريع: يضيف المبلغ الباقي للمدفوع ويصفر الباقي بضغطة واحدة
+        function settleDue(id) {
+            const idx = members.findIndex(m => m.id === id);
+            if (idx === -1) return;
+
+            const member = members[idx];
+            const due = Number(member.remainingAmount) || 0;
+            if (due <= 0) return;
+
+            member.amount = (Number(member.amount) || 0) + due;
+            member.remainingAmount = 0;
+
+            saveData();
+            renderMembers();
+            showToast(`تم سداد ${due} ج.م وإضافتها للمحصّل لـ "${member.name}" 💰✅`);
+        }
+
+        function quickRenew(id) {
+            const idx = members.findIndex(m => m.id === id);
+            if (idx === -1) return;
+
+            const member = members[idx];
+            const calc = calculateSubscriptionDetails(member);
+
+            if (calc.remainingDays <= 0) {
+                member.startDate = getTodayStr(0);
+            } else {
+                member.startDate = calc.endDateStr;
+            }
+
+            saveData();
+            renderMembers();
+            showToast(`تم تجديد اشتراك "${member.name}" لمدة ${member.duration} يوم 🔥`);
+        }
+
+        let memberToDeleteId = null;
+        function askDelete(id, name) {
+            memberToDeleteId = id;
+            document.getElementById('deleteModalText').textContent = `هل أنت متأكد من حذف المشترك "${name}" نهائياً من السجل؟`;
+            const modal = document.getElementById('deleteModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            memberToDeleteId = null;
+            const modal = document.getElementById('deleteModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+            if (memberToDeleteId) {
+                members = members.filter(m => m.id !== memberToDeleteId);
+                saveData();
+                renderMembers();
+                showToast('تم حذف المشترك بنجاح', 'info');
+            }
+            closeDeleteModal();
+        });
+
+        // ==========================================
+        // 6. النسخ الاحتياطي الشامل (JSON) والتصدير (Excel / CSV)
+        // ==========================================
+        function exportFullJSON() {
+            if (members.length === 0) {
+                showToast('لا توجد بيانات لتصديرها حالياً', 'error');
+                return;
+            }
+
+            const backupPayload = {
+                app: 'FORMA GYM',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                members: members
+            };
+
+            const jsonStr = JSON.stringify(backupPayload, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `FORMA_GYM_Backup_${getTodayStr(0)}.json`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('تم حفظ النسخة الاحتياطية الشاملة (البيانات + الصور) 💾');
+        }
+
+        function importFullJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const importedMembers = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.members) ? parsed.members : null);
+
+                    if (!importedMembers) {
+                        showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+                        return;
+                    }
+
+                    members = importedMembers.map((m, i) => ({
+                        id: m.id || ('json-' + Date.now() + '-' + i),
+                        name: m.name || 'مشترك',
+                        phone: m.phone || '',
+                        planName: m.planName || 'اشتراك شهري',
+                        duration: Number(m.duration) || 30,
+                        startDate: m.startDate || getTodayStr(0),
+                        amount: Number(m.amount) || 0,
+                        remainingAmount: Number(m.remainingAmount) || 0,
+                        progress: Array.isArray(m.progress) ? m.progress : []
+                    }));
+
+                    saveData();
+                    renderMembers();
+                    showToast(`تم استرجاع ${members.length} مشترك بجميع قياساتهم وصورهم ✅`);
+                } catch (err) {
+                    showToast('حدث خطأ أثناء قراءة ملف JSON', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function exportToCSV() {
+            if (members.length === 0) {
+                showToast('لا توجد بيانات لتصديرها حالياً', 'error');
+                return;
+            }
+
+            let csvContent = '\uFEFF';
+            csvContent += 'اسم المشترك,رقم الهاتف,نوع الاشتراك,المدة (بالأيام),تاريخ البداية,تاريخ الانتهاء,الحالة,المبلغ المدفوع,المبلغ الباقي\n';
+
+            members.forEach(m => {
+                const calc = calculateSubscriptionDetails(m);
+                const row = [
+                    `"${m.name.replace(/"/g, '""')}"`,
+                    `"${m.phone}"`,
+                    `"${m.planName}"`,
+                    m.duration,
+                    m.startDate,
+                    calc.endDateStr,
+                    `"${calc.statusLabel} (${calc.daysText})"`,
+                    m.amount || 0,
+                    m.remainingAmount || 0
+                ];
+                csvContent += row.join(',') + '\n';
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `FORMA_GYM_Subscriptions_${getTodayStr(0)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('تم تصدير ملف الاشتراكات بنجاح 📥');
+        }
+
+        function importFromCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const text = e.target.result;
+                    const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
+                    if (lines.length <= 1) {
+                        showToast('الملف فارغ أو غير صالح', 'error');
+                        return;
+                    }
+
+                    let importedCount = 0;
+                    for (let i = 1; i < lines.length; i++) {
+                        const cols = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').trim());
+                        if (cols.length >= 5 && cols[0] && cols[4]) {
+                            members.push({
+                                id: 'imp-' + Date.now() + '-' + i,
+                                name: cols[0],
+                                phone: cols[1] || '',
+                                planName: cols[2] || 'اشتراك شهري',
+                                duration: Number(cols[3]) || 30,
+                                startDate: cols[4],
+                                amount: Number(cols[7]) || 0,
+                                remainingAmount: Number(cols[8]) || 0,
+                                progress: []
+                            });
+                            importedCount++;
+                        }
+                    }
+
+                    if (importedCount > 0) {
+                        saveData();
+                        renderMembers();
+                        showToast(`تم استيراد ${importedCount} مشترك بنجاح ✅`);
+                    } else {
+                        showToast('لم يتم العثور على بيانات صالحة في الملف', 'error');
+                    }
+                } catch (err) {
+                    showToast('حدث خطأ أثناء قراءة الملف', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        // ==========================================
+        // 7. أدوات مساعدة (Toast & Security)
+        // ==========================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            const colors = type === 'error'
+                ? 'bg-rose-600 text-white border-rose-400'
+                : type === 'info'
+                ? 'bg-slate-800 text-white border-slate-600'
+                : 'bg-emerald-600 text-white border-emerald-400';
+
+            toast.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl text-sm font-bold flex items-center gap-2.5 ${colors}`;
+            toast.innerHTML = `<span>${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // ==========================================
+        // 8. صفحة العميل الخاصة (الوزن، الطول، BMI، الصور، والتطور)
+        // ==========================================
+        let activeProfileMemberId = null;
+        let pendingPhotoDataUrl = '';
+
+        function openProfileModal(memberId) {
+            const member = members.find(m => m.id === memberId);
+            if (!member) return;
+
+            activeProfileMemberId = memberId;
+            if (!Array.isArray(member.progress)) {
+                member.progress = [];
+            }
+
+            document.getElementById('profileMemberName').textContent = member.name;
+            document.getElementById('profileMemberSub').textContent = `${member.phone} • ${member.planName}`;
+            document.getElementById('entryDate').value = getTodayStr(0);
+
+            const sorted = [...member.progress].sort((a, b) => new Date(b.date) - new Date(a.date));
+            if (sorted.length > 0) {
+                document.getElementById('entryWeight').value = sorted[0].weight;
+                document.getElementById('entryHeight').value = sorted[0].height;
+            } else {
+                document.getElementById('entryWeight').value = '';
+                document.getElementById('entryHeight').value = '';
+            }
+            document.getElementById('entryNote').value = '';
+            clearPendingPhoto();
+
+            renderProfileProgress();
+
+            const modal = document.getElementById('profileModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeProfileModal() {
+            activeProfileMemberId = null;
+            clearPendingPhoto();
+            const modal = document.getElementById('profileModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleProgressPhotoSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 650;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h && w > maxDim) {
+                        h = Math.round((h * maxDim) / w);
+                        w = maxDim;
+                    } else if (h >= w && h > maxDim) {
+                        w = Math.round((w * maxDim) / h);
+                        h = maxDim;
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    pendingPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+
+                    document.getElementById('entryPhotoPreviewImg').src = pendingPhotoDataUrl;
+                    document.getElementById('entryPhotoPreviewBox').classList.remove('hidden');
+                    document.getElementById('entryPhotoPreviewBox').classList.add('flex');
+                    document.getElementById('entryPhotoLabel').textContent = 'تم اختيار الصورة ✓';
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearPendingPhoto() {
+            pendingPhotoDataUrl = '';
+            const input = document.getElementById('entryPhotoInput');
+            if (input) input.value = '';
+            const box = document.getElementById('entryPhotoPreviewBox');
+            if (box) {
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+            }
+            const lbl = document.getElementById('entryPhotoLabel');
+            if (lbl) lbl.textContent = 'اختر صورة من الجهاز';
+        }
+
+        function addProgressEntry(e) {
+            e.preventDefault();
+            if (!activeProfileMemberId) return;
+
+            const member = members.find(m => m.id === activeProfileMemberId);
+            if (!member) return;
+
+            const weight = parseFloat(document.getElementById('entryWeight').value);
+            const height = parseFloat(document.getElementById('entryHeight').value);
+            const date = document.getElementById('entryDate').value;
+            const note = document.getElementById('entryNote').value.trim();
+
+            if (!Array.isArray(member.progress)) {
+                member.progress = [];
+            }
+
+            member.progress.push({
+                id: 'prog-' + Date.now(),
+                date,
+                weight,
+                height,
+                note,
+                photo: pendingPhotoDataUrl || ''
+            });
+
+            saveData();
+            document.getElementById('entryNote').value = '';
+            clearPendingPhoto();
+            renderProfileProgress();
+            showToast('تم حفظ قياس التطور بنجاح 💪');
+        }
+
+        function deleteProgressEntry(entryId) {
+            if (!activeProfileMemberId) return;
+            const member = members.find(m => m.id === activeProfileMemberId);
+            if (!member || !Array.isArray(member.progress)) return;
+
+            member.progress = member.progress.filter(p => p.id !== entryId);
+            saveData();
+            renderProfileProgress();
+            showToast('تم حذف السجل', 'info');
+        }
+
+        function getBMIDetails(weight, heightCm) {
+            if (!weight || !heightCm) return { bmi: '--', label: '--' };
+            const hMeters = heightCm / 100;
+            const bmiVal = weight / (hMeters * hMeters);
+            const bmi = bmiVal.toFixed(1);
+            let label = 'وزن مثالي';
+            if (bmiVal < 18.5) label = 'نحافة';
+            else if (bmiVal < 25) label = 'وزن مثالي';
+            else if (bmiVal < 30) label = 'وزن زائد';
+            else label = 'سمنة';
+            return { bmi, label };
+        }
+
+        function renderProfileProgress() {
+            const member = members.find(m => m.id === activeProfileMemberId);
+            if (!member) return;
+
+            const entries = Array.isArray(member.progress) ? [...member.progress] : [];
+            entries.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            document.getElementById('progressCountBadge').textContent = `${entries.length} سجل`;
+
+            const avatarBox = document.getElementById('profileAvatarPreview');
+            const latestWithPhoto = entries.find(item => item.photo);
+            if (latestWithPhoto) {
+                avatarBox.innerHTML = `<img src="${latestWithPhoto.photo}" alt="صورة المتدرب" class="w-full h-full object-cover">`;
+            } else {
+                avatarBox.innerHTML = `<i data-lucide="user" class="w-6 h-6"></i>`;
+            }
+
+            if (entries.length > 0) {
+                const latest = entries[0];
+                const bmiInfo = getBMIDetails(latest.weight, latest.height);
+                document.getElementById('profileCurrentWeight').textContent = latest.weight;
+                document.getElementById('profileCurrentHeight').textContent = latest.height;
+                document.getElementById('profileCurrentBMI').textContent = bmiInfo.bmi;
+                document.getElementById('profileBMILabel').textContent = bmiInfo.label;
+            } else {
+                document.getElementById('profileCurrentWeight').textContent = '--';
+                document.getElementById('profileCurrentHeight').textContent = '--';
+                document.getElementById('profileCurrentBMI').textContent = '--';
+                document.getElementById('profileBMILabel').textContent = '--';
+            }
+
+            const timeline = document.getElementById('progressTimeline');
+            timeline.innerHTML = '';
+
+            if (entries.length === 0) {
+                timeline.innerHTML = `
+                    <div class="bg-[#0B0F19] border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">
+                        لا توجد قياسات أو صور مسجلة لهذا المتدرب بعد. أضف أول قياس من النموذج أعلاه.
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            entries.forEach((entry, index) => {
+                let diffBadge = '';
+                if (index < entries.length - 1) {
+                    const prevWeight = entries[index + 1].weight;
+                    const diff = +(entry.weight - prevWeight).toFixed(1);
+                    if (diff < 0) {
+                        diffBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">${diff} كجم</span>`;
+                    } else if (diff > 0) {
+                        diffBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">+${diff} كجم</span>`;
+                    } else {
+                        diffBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">ثابت</span>`;
+                    }
+                }
+
+                const itemEl = document.createElement('div');
+                itemEl.className = 'bg-[#0B0F19] border border-slate-800 rounded-2xl p-3.5 flex flex-col sm:flex-row gap-3.5 justify-between';
+                itemEl.innerHTML = `
+                    <div class="space-y-1.5 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-mono font-bold text-slate-300 bg-slate-800/90 px-2.5 py-1 rounded-lg">${formatDateDisplay(entry.date)}</span>
+                            <span class="text-sm font-black text-white">${entry.weight} كجم</span>
+                            <span class="text-xs text-slate-400">• الطول: ${entry.height} سم</span>
+                            ${diffBadge}
+                        </div>
+                        ${entry.note ? `<p class="text-xs text-slate-300 leading-relaxed pt-1">${escapeHTML(entry.note)}</p>` : ''}
+                        <div class="pt-1">
+                            <button onclick="deleteProgressEntry('${entry.id}')" class="text-[11px] text-rose-400 hover:text-rose-300 inline-flex items-center gap-1 transition">
+                                <i data-lucide="trash-2" class="w-3 h-3"></i>
+                                <span>حذف القياس</span>
+                            </button>
+                        </div>
+                    </div>
+                    ${entry.photo ? `
+                        <div class="shrink-0">
+                            <img src="${entry.photo}" alt="صورة التطور بتاريخ ${entry.date}" class="w-full sm:w-28 h-40 sm:h-28 object-cover rounded-xl border border-slate-700">
+                        </div>
+                    ` : ''}
+                `;
+                timeline.appendChild(itemEl);
+            });
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 9. إعدادات التثبيت الفعلي على الأندرويد (PWA)
+        // ==========================================
+        let deferredInstallPrompt = null;
+
+        function generateGymIconDataUrl(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            // خلفية دائرية الحواف بتدرج أخضر زمردي
+            const grad = ctx.createLinearGradient(0, 0, size, size);
+            grad.addColorStop(0, '#10B981');
+            grad.addColorStop(1, '#0F766E');
+            ctx.fillStyle = grad;
+
+            const r = size * 0.22;
+            ctx.beginPath();
+            ctx.moveTo(r, 0);
+            ctx.lineTo(size - r, 0);
+            ctx.quadraticCurveTo(size, 0, size, r);
+            ctx.lineTo(size, size - r);
+            ctx.quadraticCurveTo(size, size, size - r, size);
+            ctx.lineTo(r, size);
+            ctx.quadraticCurveTo(0, size, 0, size - r);
+            ctx.lineTo(0, r);
+            ctx.quadraticCurveTo(0, 0, r, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // رسم رمز الدمبل باللون الأبيض في المنتصف
+            ctx.fillStyle = '#FFFFFF';
+            const barW = size * 0.44;
+            const barH = size * 0.08;
+            ctx.fillRect((size - barW) / 2, (size - barH) / 2, barW, barH);
+
+            const plateW = size * 0.09;
+            const plateH = size * 0.34;
+            ctx.fillRect(size * 0.22, (size - plateH) / 2, plateW, plateH);
+            ctx.fillRect(size * 0.69, (size - plateH) / 2, plateW, plateH);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function initPWA() {
+            try {
+                const icon192 = generateGymIconDataUrl(192);
+                const icon512 = generateGymIconDataUrl(512);
+
+                const appleIcon = document.createElement('link');
+                appleIcon.rel = 'apple-touch-icon';
+                appleIcon.href = icon192;
+                document.head.appendChild(appleIcon);
+
+                const manifestObj = {
+                    name: 'FORMA GYM | نظام إدارة اشتراكات الجيم',
+                    short_name: 'FORMA GYM',
+                    start_url: './',
+                    display: 'standalone',
+                    background_color: '#0B0F19',
+                    theme_color: '#0B0F19',
+                    orientation: 'portrait-primary',
+                    icons: [
+                        { src: icon192, sizes: '192x192', type: 'image/png' },
+                        { src: icon512, sizes: '512x512', type: 'image/png' }
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.createElement('link');
+                manifestLink.rel = 'manifest';
+                manifestLink.href = manifestUrl;
+                document.head.appendChild(manifestLink);
+
+                // تسجيل Service Worker للتشغيل السريع والعمل الكامل بدون إنترنت
+                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                    const swCode = `
+                        const CACHE_NAME = 'forma-gym-offline-v2';
+                        self.addEventListener('install', (e) => {
+                            self.skipWaiting();
+                        });
+                        self.addEventListener('activate', (e) => {
+                            e.waitUntil(self.clients.claim());
+                        });
+                        self.addEventListener('fetch', (e) => {
+                            if (e.request.method !== 'GET') return;
+                            const url = e.request.url;
+                            if (url.includes('googleapis.com') || url.includes('accounts.google.com')) return;
+
+                            e.respondWith(
+                                caches.open(CACHE_NAME).then(async (cache) => {
+                                    const cachedResponse = await cache.match(e.request, { ignoreSearch: e.request.mode === 'navigate' });
+                                    const networkPromise = fetch(e.request).then((networkResponse) => {
+                                        if (networkResponse && (networkResponse.ok || networkResponse.type === 'opaque')) {
+                                            cache.put(e.request, networkResponse.clone()).catch(() => {});
+                                        }
+                                        return networkResponse;
+                                    }).catch(() => null);
+
+                                    if (e.request.mode === 'navigate') {
+                                        const netRes = await networkPromise;
+                                        return netRes || cachedResponse || await cache.match('./');
+                                    }
+
+                                    return cachedResponse || await networkPromise;
+                                })
+                            );
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                }
+            } catch (err) {
+                console.warn('PWA init warning:', err);
+            }
+        }
+
+        // تخزين الصفحة ومكتبات التصميم والخطوط والأيقونات مباشرة في Cache API للعمل 100% بدون نت
+        async function preCacheAppResources() {
+            if (!('caches' in window) || !navigator.onLine) return;
+            try {
+                const cache = await caches.open('forma-gym-offline-v2');
+                const coreUrls = [
+                    window.location.href.split('#')[0],
+                    './',
+                    'https://cdn.tailwindcss.com',
+                    'https://unpkg.com/lucide@latest'
+                ];
+
+                for (const url of coreUrls) {
+                    try {
+                        const req = new Request(url, { mode: url.startsWith('http') && !url.startsWith(window.location.origin) ? 'no-cors' : 'same-origin' });
+                        const res = await fetch(req);
+                        if (res) {
+                            await cache.put(url, res);
+                        }
+                    } catch (e) {}
+                }
+
+                // تخزين ملف CSS الخاص بخط Cairo وملفات الخطوط بداخله
+                const fontCssUrl = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap';
+                try {
+                    const fontCssRes = await fetch(fontCssUrl);
+                    if (fontCssRes && fontCssRes.ok) {
+                        await cache.put(fontCssUrl, fontCssRes.clone());
+                        const cssText = await fontCssRes.text();
+                        const fontFileUrls = [...cssText.matchAll(/url\((https:\/\/[^)]+)\)/g)].map(m => m[1]);
+                        for (const fUrl of fontFileUrls) {
+                            try {
+                                const fRes = await fetch(fUrl);
+                                if (fRes && fRes.ok) {
+                                    await cache.put(fUrl, fRes);
+                                }
+                            } catch (e) {}
+                        }
+                    }
+                } catch (e) {}
+            } catch (err) {
+                console.warn('Offline cache warmup skipped:', err);
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const installBtn = document.getElementById('installAppBtn');
+            if (installBtn) {
+                installBtn.classList.remove('hidden');
+                installBtn.classList.add('flex');
+            }
+        });
+
+        async function triggerInstallPWA() {
+            if (!deferredInstallPrompt) {
+                showToast('لتثبيت التطبيق: اضغط على قائمة المتصفح (⋮) واختر "تثبيت التطبيق" أو "الإضافة إلى الشاشة الرئيسية"', 'info');
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                showToast('جاري تثبيت تطبيق FORMA GYM على هاتفك 📲');
+                const installBtn = document.getElementById('installAppBtn');
+                if (installBtn) installBtn.classList.add('hidden');
+            }
+            deferredInstallPrompt = null;
+        }
+
+        window.addEventListener('appinstalled', () => {
+            const installBtn = document.getElementById('installAppBtn');
+            if (installBtn) installBtn.classList.add('hidden');
+            showToast('تم تثبيت تطبيق FORMA GYM بنجاح 🎉');
+        });
+
+        // ==========================================
+        // 10. تسجيل الدخول بجوجل والمزامنة التلقائية مع Google Drive
+        // ==========================================
+        const GOOGLE_CLIENT_ID_KEY = 'forma_gym_google_client_id_v1';
+        const GOOGLE_USER_PROFILE_KEY = 'forma_gym_google_user_v1';
+        const PENDING_SYNC_KEY = 'forma_pending_sync';
+        const DRIVE_BACKUP_FILENAME = 'FORMA_GYM_Cloud_Backup.json';
+        const GOOGLE_SCOPES = 'https://www.googleapis.com/auth/drive.file profile email';
+
+        let googleTokenClient = null;
+        let googleAccessToken = null;
+        let driveBackupFileId = null;
+        let cloudSyncTimer = null;
+        let isCloudSyncing = false;
+
+        function hasPendingOfflineSync() {
+            return localStorage.getItem(PENDING_SYNC_KEY) === '1';
+        }
+
+        function setPendingOfflineSync(isPending) {
+            if (isPending) {
+                localStorage.setItem(PENDING_SYNC_KEY, '1');
+            } else {
+                localStorage.removeItem(PENDING_SYNC_KEY);
+            }
+            updateNetworkStatusPill();
+        }
+
+        function updateNetworkStatusPill() {
+            const pill = document.getElementById('networkStatusPill');
+            const dot = document.getElementById('networkStatusDot');
+            const label = document.getElementById('networkStatusLabel');
+            if (!pill || !dot || !label) return;
+
+            const isOnline = navigator.onLine;
+            const pending = hasPendingOfflineSync();
+
+            if (!isOnline) {
+                pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+                label.textContent = 'وضع بدون نت';
+            } else if (pending) {
+                pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-400 border border-sky-500/30';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse';
+                label.textContent = 'بانتظار المزامنة';
+            } else {
+                pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+                label.textContent = 'متصل';
+            }
+        }
+
+        function getStoredClientId() {
+            return (localStorage.getItem(GOOGLE_CLIENT_ID_KEY) || '').trim();
+        }
+
+        function openGoogleSetupModal() {
+            const modal = document.getElementById('googleSetupModal');
+            const input = document.getElementById('googleClientIdInput');
+            const originEl = document.getElementById('currentOriginDisplay');
+
+            if (originEl) {
+                originEl.textContent = window.location.origin || 'https://username.github.io';
+            }
+            if (input) {
+                input.value = getStoredClientId();
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeGoogleSetupModal() {
+            const modal = document.getElementById('googleSetupModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyCurrentOrigin() {
+            const originText = window.location.origin || '';
+            const tempInput = document.createElement('input');
+            tempInput.value = originText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('تم نسخ رابط الموقع بنجاح 📋');
+            } catch (err) {
+                showToast('تعذر النسخ التلقائي، انسخ الرابط يدوياً', 'info');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function saveGoogleClientId(e) {
+            e.preventDefault();
+            const val = document.getElementById('googleClientIdInput').value.trim();
+            if (!val) {
+                localStorage.removeItem(GOOGLE_CLIENT_ID_KEY);
+                showToast('تم مسح معرف Client ID', 'info');
+                closeGoogleSetupModal();
+                return;
+            }
+            localStorage.setItem(GOOGLE_CLIENT_ID_KEY, val);
+            googleTokenClient = null;
+            closeGoogleSetupModal();
+            showToast('تم حفظ Google Client ID بنجاح ✅');
+            initGoogleIdentityClient(true);
+        }
+
+        function initGoogleIdentityClient(autoPrompt = false) {
+            const clientId = getStoredClientId();
+            if (!clientId) return false;
+
+            if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) {
+                if (autoPrompt) {
+                    showToast('جاري تحميل خدمات جوجل، حاول مرة أخرى بعد ثوانٍ...', 'info');
+                }
+                return false;
+            }
+
+            googleTokenClient = google.accounts.oauth2.initTokenClient({
+                client_id: clientId,
+                scope: GOOGLE_SCOPES,
+                callback: async (tokenResponse) => {
+                    if (tokenResponse && tokenResponse.access_token) {
+                        googleAccessToken = tokenResponse.access_token;
+                        await fetchGoogleUserProfile();
+                        await syncWithGoogleDriveOnLogin();
+                    } else {
+                        updateCloudStatusUI('خطأ في المصادقة', 'text-rose-400');
+                    }
+                },
+                error_callback: (err) => {
+                    console.warn('Google OAuth error:', err);
+                    showToast('تعذر إتمام تسجيل الدخول بجوجل', 'error');
+                }
+            });
+
+            if (autoPrompt && googleTokenClient) {
+                googleTokenClient.requestAccessToken({ prompt: 'consent' });
+            }
+            return true;
+        }
+
+        function handleGoogleAuthClick() {
+            const clientId = getStoredClientId();
+            if (!clientId) {
+                openGoogleSetupModal();
+                return;
+            }
+
+            if (!googleTokenClient) {
+                const ready = initGoogleIdentityClient(true);
+                if (!ready) return;
+            } else {
+                googleTokenClient.requestAccessToken({ prompt: '' });
+            }
+        }
+
+        async function fetchGoogleUserProfile() {
+            if (!googleAccessToken) return;
+            try {
+                const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                    headers: { Authorization: `Bearer ${googleAccessToken}` }
+                });
+                if (!res.ok) return;
+                const profile = await res.json();
+                localStorage.setItem(GOOGLE_USER_PROFILE_KEY, JSON.stringify({
+                    name: profile.name || profile.email || 'مستخدم جوجل',
+                    email: profile.email || '',
+                    picture: profile.picture || ''
+                }));
+                renderGoogleUserUI();
+                showToast(`مرحباً ${profile.name || ''} 👋 تم الربط بحساب جوجل`);
+            } catch (err) {
+                console.warn('User profile fetch failed:', err);
+            }
+        }
+
+        function renderGoogleUserUI() {
+            const signInBtn = document.getElementById('googleSignInBtn');
+            const userBadge = document.getElementById('googleUserBadge');
+            const savedProfileStr = localStorage.getItem(GOOGLE_USER_PROFILE_KEY);
+
+            if (googleAccessToken && savedProfileStr) {
+                const profile = JSON.parse(savedProfileStr);
+                signInBtn.classList.add('hidden');
+                userBadge.classList.remove('hidden');
+                userBadge.classList.add('flex');
+
+                document.getElementById('googleUserName').textContent = profile.name;
+                const avatarEl = document.getElementById('googleUserAvatar');
+                avatarEl.src = profile.picture || 'https://placehold.co/64x64/10B981/FFFFFF?text=G';
+            } else if (savedProfileStr && !googleAccessToken) {
+                // عرض زر إعادة الاتصال السريع إذا كان مسجلاً مسبقاً وانتهت الجلسة
+                const profile = JSON.parse(savedProfileStr);
+                signInBtn.classList.remove('hidden');
+                signInBtn.querySelector('span').textContent = `متابعة كـ ${profile.name.split(' ')[0]}`;
+                userBadge.classList.add('hidden');
+                userBadge.classList.remove('flex');
+            } else {
+                signInBtn.classList.remove('hidden');
+                signInBtn.querySelector('span').textContent = 'تسجيل الدخول بجوجل';
+                userBadge.classList.add('hidden');
+                userBadge.classList.remove('flex');
+            }
+            lucide.createIcons();
+        }
+
+        function updateCloudStatusUI(text, colorClass = 'text-emerald-400', spinning = false) {
+            const statusEl = document.getElementById('cloudSyncStatusText');
+            const syncIcon = document.getElementById('syncIcon');
+            if (statusEl) {
+                statusEl.textContent = text;
+                statusEl.className = `text-[10px] font-bold ${colorClass}`;
+            }
+            if (syncIcon) {
+                if (spinning) syncIcon.classList.add('animate-spin');
+                else syncIcon.classList.remove('animate-spin');
+            }
+        }
+
+        function signOutGoogle() {
+            if (googleAccessToken && typeof google !== 'undefined' && google.accounts && google.accounts.oauth2) {
+                google.accounts.oauth2.revoke(googleAccessToken, () => {});
+            }
+            googleAccessToken = null;
+            driveBackupFileId = null;
+            localStorage.removeItem(GOOGLE_USER_PROFILE_KEY);
+            renderGoogleUserUI();
+            showToast('تم تسجيل الخروج من حساب جوجل (بياناتك المحلية محفوظة)', 'info');
+        }
+
+        // البحث عن ملف النسخة الاحتياطية في Google Drive
+        async function findDriveBackupFile() {
+            if (!googleAccessToken) return null;
+            const query = encodeURIComponent(`name='${DRIVE_BACKUP_FILENAME}' and trashed=false`);
+            const url = `https://www.googleapis.com/drive/v3/files?q=${query}&spaces=drive&fields=files(id,name,modifiedTime)`;
+            const res = await fetch(url, {
+                headers: { Authorization: `Bearer ${googleAccessToken}` }
+            });
+            if (res.status === 401) {
+                googleAccessToken = null;
+                renderGoogleUserUI();
+                throw new Error('Token expired');
+            }
+            const data = await res.json();
+            return (data.files && data.files.length > 0) ? data.files[0] : null;
+        }
+
+        // تحميل البيانات من Google Drive
+        async function downloadDriveBackupFile(fileId) {
+            const url = `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`;
+            const res = await fetch(url, {
+                headers: { Authorization: `Bearer ${googleAccessToken}` }
+            });
+            if (!res.ok) throw new Error('Failed to download cloud backup');
+            return await res.json();
+        }
+
+        // رفع وحفظ البيانات إلى Google Drive
+        async function uploadDriveBackupFile() {
+            if (!navigator.onLine) {
+                setPendingOfflineSync(true);
+                updateCloudStatusUI('محفوظ محلياً (بدون نت)', 'text-amber-400', false);
+                return;
+            }
+            if (!googleAccessToken || isCloudSyncing) return;
+            isCloudSyncing = true;
+            updateCloudStatusUI('جاري المزامنة...', 'text-amber-400', true);
+
+            try {
+                if (!driveBackupFileId) {
+                    const existing = await findDriveBackupFile();
+                    if (existing) driveBackupFileId = existing.id;
+                }
+
+                const updatedAt = localStorage.getItem(UPDATED_AT_KEY) || new Date().toISOString();
+                const payload = {
+                    app: 'FORMA GYM',
+                    version: 1,
+                    updatedAt,
+                    members
+                };
+
+                const metadata = {
+                    name: DRIVE_BACKUP_FILENAME,
+                    mimeType: 'application/json'
+                };
+
+                const boundary = '-------forma_gym_multipart_boundary';
+                const delimiter = `\r\n--${boundary}\r\n`;
+                const closeDelim = `\r\n--${boundary}--`;
+
+                const multipartRequestBody =
+                    delimiter +
+                    'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+                    JSON.stringify(metadata) +
+                    delimiter +
+                    'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+                    JSON.stringify(payload) +
+                    closeDelim;
+
+                const uploadUrl = driveBackupFileId
+                    ? `https://www.googleapis.com/upload/drive/v3/files/${driveBackupFileId}?uploadType=multipart`
+                    : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+
+                const method = driveBackupFileId ? 'PATCH' : 'POST';
+
+                const res = await fetch(uploadUrl, {
+                    method,
+                    headers: {
+                        Authorization: `Bearer ${googleAccessToken}`,
+                        'Content-Type': `multipart/related; boundary="${boundary}"`
+                    },
+                    body: multipartRequestBody
+                });
+
+                if (!res.ok) throw new Error('Upload failed');
+                const result = await res.json();
+                if (result.id) driveBackupFileId = result.id;
+
+                setPendingOfflineSync(false);
+                updateCloudStatusUI('تم الحفظ بالسحابة ✓', 'text-emerald-400', false);
+            } catch (err) {
+                console.warn('Google Drive upload error:', err);
+                setPendingOfflineSync(true);
+                updateCloudStatusUI('بانتظار المزامنة', 'text-amber-400', false);
+            } finally {
+                isCloudSyncing = false;
+            }
+        }
+
+        // جدولة المزامنة التلقائية عند أي تعديل أو إضافة
+        function scheduleCloudAutoSave() {
+            setPendingOfflineSync(true);
+            if (!navigator.onLine) {
+                updateCloudStatusUI('محفوظ محلياً (بدون نت)', 'text-amber-400', false);
+                return;
+            }
+            if (!googleAccessToken) return;
+            updateCloudStatusUI('بانتظار الحفظ...', 'text-amber-300', false);
+            if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+            cloudSyncTimer = setTimeout(() => {
+                uploadDriveBackupFile();
+            }, 1500);
+        }
+
+        // المزامنة والاسترجاع التلقائي عند تسجيل الدخول من أي جهاز
+        async function syncWithGoogleDriveOnLogin() {
+            if (!googleAccessToken) return;
+            updateCloudStatusUI('جاري فحص السحابة...', 'text-amber-400', true);
+
+            try {
+                const cloudFile = await findDriveBackupFile();
+                if (cloudFile) {
+                    driveBackupFileId = cloudFile.id;
+                    const cloudData = await downloadDriveBackupFile(cloudFile.id);
+                    const cloudMembers = Array.isArray(cloudData.members) ? cloudData.members : [];
+                    const cloudTime = cloudData.updatedAt ? new Date(cloudData.updatedAt).getTime() : 0;
+                    const localTimeStr = localStorage.getItem(UPDATED_AT_KEY);
+                    const localTime = localTimeStr ? new Date(localTimeStr).getTime() : 0;
+
+                    // إذا كانت السحابة أحدث أو الجهاز الحالي يحتوي بيانات تجريبية فقط، نسترجع بيانات السحابة تلقائياً
+                    const isLocalDemoOnly = members.length > 0 && members.every(m => String(m.id).startsWith('demo-'));
+
+                    if (cloudMembers.length > 0 && (cloudTime > localTime || isLocalDemoOnly || members.length === 0)) {
+                        members = cloudMembers.map((m, i) => ({
+                            id: m.id || ('cloud-' + Date.now() + '-' + i),
+                            name: m.name || 'مشترك',
+                            phone: m.phone || '',
+                            planName: m.planName || 'اشتراك شهري',
+                            duration: Number(m.duration) || 30,
+                            startDate: m.startDate || getTodayStr(0),
+                            amount: Number(m.amount) || 0,
+                            remainingAmount: Number(m.remainingAmount) || 0,
+                            progress: Array.isArray(m.progress) ? m.progress : []
+                        }));
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(members));
+                        localStorage.setItem(UPDATED_AT_KEY, cloudData.updatedAt || new Date().toISOString());
+                        renderMembers();
+                        updateCloudStatusUI('تم الاسترجاع ✓', 'text-emerald-400', false);
+                        showToast(`تم استرجاع ${members.length} مشترك من Google Drive تلقائياً ☁️✅`);
+                        return;
+                    }
+                }
+
+                // إذا لم يوجد ملف سحابي أو النسخة المحلية أحدث، نرفع النسخة المحلية للسحابة
+                await uploadDriveBackupFile();
+            } catch (err) {
+                console.warn('Sync on login error:', err);
+                updateCloudStatusUI('خطأ في المزامنة', 'text-rose-400', false);
+            }
+        }
+
+        async function manualCloudSync() {
+            if (!navigator.onLine) {
+                showToast('أنت في وضع بدون نت حالياً — التعديلات محفوظة على جهازك وستُرفع تلقائياً عند عودة الاتصال', 'info');
+                return;
+            }
+            if (!googleAccessToken) {
+                handleGoogleAuthClick();
+                return;
+            }
+            await uploadDriveBackupFile();
+            showToast('تمت مزامنة كافة البيانات والصور مع Google Drive ☁️');
+        }
+
+        // مراقبة حالة الإنترنت والمزامنة التلقائية عند عودة الاتصال
+        window.addEventListener('online', async () => {
+            updateNetworkStatusPill();
+            preCacheAppResources();
+            if (hasPendingOfflineSync()) {
+                if (googleAccessToken) {
+                    showToast('عاد الاتصال بالإنترنت — جاري مزامنة التعديلات مع Google Drive ☁️');
+                    await uploadDriveBackupFile();
+                } else if (localStorage.getItem(GOOGLE_USER_PROFILE_KEY)) {
+                    showToast('عاد الاتصال بالإنترنت — اضغط على حساب جوجل لإتمام رفع التعديلات المحفوظة', 'info');
+                } else {
+                    setPendingOfflineSync(false);
+                }
+            }
+        });
+
+        window.addEventListener('offline', () => {
+            updateNetworkStatusPill();
+            showToast('تم الانتقال إلى وضع بدون نت — جميع بياناتك تعمل وتُحفظ محلياً بأمان 📴', 'info');
+        });
+
+        // تشغيل التطبيق عند اكتمال تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            requestPersistentStorage();
+            initPWA();
+            preCacheAppResources();
+            loadData();
+            renderMembers();
+            renderGoogleUserUI();
+            updateNetworkStatusPill();
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+
+        window.addEventListener('load', () => {
+            if (getStoredClientId()) {
+                initGoogleIdentityClient(false);
+            }
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>
